@@ -1,0 +1,15 @@
+split,class,total_images,valid_images,invalid_images,percentage
+train,angry,3995,3995,0,13.92
+train,disgust,436,436,0,1.52
+train,fear,4097,4097,0,14.27
+train,happy,7215,7215,0,25.13
+train,neutral,4965,4965,0,17.29
+train,sad,4830,4830,0,16.82
+train,surprise,3171,3171,0,11.05
+test,angry,958,958,0,13.35
+test,disgust,111,111,0,1.55
+test,fear,1024,1024,0,14.27
+test,happy,1774,1774,0,24.71
+test,neutral,1233,1233,0,17.18
+test,sad,1247,1247,0,17.37
+test,surprise,831,831,0,11.58

@@ -1,0 +1,3 @@
+split,total_images,valid_images,invalid_images
+test,7178,7178,0
+train,28709,28709,0
