@@ -1,0 +1,2 @@
+random_seed,validation_ratio,training_ratio,total_training_source_images
+42,0.2,0.8,28709

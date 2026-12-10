@@ -1,0 +1,8 @@
+class_name,label,training_images,validation_images,total_images
+angry,0,3196,799,3995
+disgust,1,349,87,436
+fear,2,3277,820,4097
+happy,3,5772,1443,7215
+neutral,4,3972,993,4965
+sad,5,3864,966,4830
+surprise,6,2537,634,3171
