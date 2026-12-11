@@ -1,0 +1,50 @@
+{
+    "model_name": "dropout",
+    "run_type": "full",
+    "training_config": {
+        "random_seed": 42,
+        "image_size": 48,
+        "input_channels": 1,
+        "batch_size": 64,
+        "epochs": 20,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0,
+        "optimizer": "Adam",
+        "loss_function": "CrossEntropyLoss",
+        "num_workers": 0,
+        "normalization_mean": [
+            0.5
+        ],
+        "normalization_std": [
+            0.5
+        ],
+        "selection_metric": "validation_macro_f1",
+        "device": "auto"
+    },
+    "class_names": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "total_parameters": 1199495,
+    "trainable_parameters": 1199495,
+    "training_images": 22967,
+    "validation_images": 5742,
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 2050",
+    "torch_version": "2.14.1+cu130",
+    "cuda_version": "13.0",
+    "manifest_sha256": {
+        "train_manifest.csv": "9b1a17c8995d5fab0e2c47d1a5648c5a1870c7f2f6711b8c0157771307fc62b6",
+        "validation_manifest.csv": "8b2cc89d8b8bfd8c9b6166b2ae62adb5477ac728f28d90063e1c401c87c466af"
+    },
+    "experiment_details": {
+        "strategy": "dropout",
+        "dropout_probability": 0.5,
+        "dropout_location": "after_hidden_relu"
+    }
+}

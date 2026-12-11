@@ -1,0 +1,28 @@
+{
+    "model_name": "batchnorm",
+    "run_type": "full",
+    "epochs_completed": 20,
+    "best_epoch": 12,
+    "best_validation_macro_f1": 0.4960260242620646,
+    "best_epoch_metrics": {
+        "epoch": 12,
+        "train_loss": 0.6697778157692281,
+        "validation_loss": 1.476658614991393,
+        "train_accuracy": 0.7553446248965907,
+        "validation_accuracy": 0.5235109717868338,
+        "train_macro_precision": 0.7643561798075981,
+        "validation_macro_precision": 0.53681065926306,
+        "train_macro_recall": 0.7402923689202866,
+        "validation_macro_recall": 0.4812654224130518,
+        "train_macro_f1": 0.7507984885896424,
+        "validation_macro_f1": 0.4960260242620646,
+        "train_weighted_f1": 0.7544345010424647,
+        "validation_weighted_f1": 0.5243495725514322,
+        "training_samples": 22967,
+        "validation_samples": 5742,
+        "epoch_seconds": 18.351742299972102
+    },
+    "total_training_seconds": 361.739192500012,
+    "peak_allocated_gpu_memory_mib": 120.56298828125,
+    "test_dataset_used": false
+}

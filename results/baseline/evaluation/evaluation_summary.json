@@ -1,0 +1,25 @@
+{
+    "model_name": "baseline",
+    "run_type": "full",
+    "partition": "validation",
+    "selected_epoch": 11,
+    "num_samples": 5742,
+    "class_names": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "metrics": {
+        "loss": 2.289448630805632,
+        "accuracy": 0.5214211076280042,
+        "macro_precision": 0.514222209257834,
+        "macro_recall": 0.4941031265195623,
+        "macro_f1": 0.5023978219562621,
+        "weighted_f1": 0.525723947954517
+    },
+    "test_dataset_used": false
+}

@@ -1,0 +1,25 @@
+{
+    "model_name": "dropout",
+    "run_type": "full",
+    "partition": "validation",
+    "selected_epoch": 13,
+    "num_samples": 5742,
+    "class_names": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "metrics": {
+        "loss": 1.372409324951597,
+        "accuracy": 0.5402298850574713,
+        "macro_precision": 0.557550782073044,
+        "macro_recall": 0.48501190506156827,
+        "macro_f1": 0.5011997956961275,
+        "weighted_f1": 0.5343905164009592
+    },
+    "test_dataset_used": false
+}

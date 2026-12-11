@@ -1,0 +1,28 @@
+{
+    "model_name": "dropout",
+    "run_type": "full",
+    "epochs_completed": 20,
+    "best_epoch": 13,
+    "best_validation_macro_f1": 0.5011997956961275,
+    "best_epoch_metrics": {
+        "epoch": 13,
+        "train_loss": 0.8015427232209063,
+        "validation_loss": 1.372409324951597,
+        "train_accuracy": 0.6896852005050725,
+        "validation_accuracy": 0.5402298850574713,
+        "train_macro_precision": 0.6787155529615555,
+        "validation_macro_precision": 0.557550782073044,
+        "train_macro_recall": 0.6459223889571667,
+        "validation_macro_recall": 0.48501190506156827,
+        "train_macro_f1": 0.6582919621241085,
+        "validation_macro_f1": 0.5011997956961275,
+        "train_weighted_f1": 0.6875951298554245,
+        "validation_weighted_f1": 0.5343905164009592,
+        "training_samples": 22967,
+        "validation_samples": 5742,
+        "epoch_seconds": 16.68116890010424
+    },
+    "total_training_seconds": 341.8274530998897,
+    "peak_allocated_gpu_memory_mib": 93.927734375,
+    "test_dataset_used": false
+}

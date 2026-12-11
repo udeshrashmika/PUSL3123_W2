@@ -1,0 +1,29 @@
+{
+    "member": 2,
+    "models_verified": [
+        "baseline",
+        "dropout",
+        "batchnorm"
+    ],
+    "epochs_per_model": 20,
+    "total_completed_epochs": 60,
+    "training_images": 22967,
+    "validation_images": 5742,
+    "random_seed": 42,
+    "selection_metric": "validation_macro_f1",
+    "current_best_model": "baseline",
+    "current_best_macro_f1": 0.5023978219562621,
+    "final_group_model_selected": false,
+    "manifest_sha256": {
+        "train_manifest.csv": "9b1a17c8995d5fab0e2c47d1a5648c5a1870c7f2f6711b8c0157771307fc62b6",
+        "validation_manifest.csv": "8b2cc89d8b8bfd8c9b6166b2ae62adb5477ac728f28d90063e1c401c87c466af"
+    },
+    "checkpoint_sha256": {
+        "baseline": "10e8fa2b089adb412cea1a2709a708a73be89608eef19cc081ccf695bb98832e",
+        "dropout": "0624caabf02ce0024c95d6b42c5006e3780cf058b7af8c3ca434607bb52b7e03",
+        "batchnorm": "89e7b29fba8d301ff84aa4802bcb05878ad4ec7ed6e9a03fe5de32b58e47fc30"
+    },
+    "test_dataset_used": false,
+    "audit_performed_model_inference": false,
+    "statistical_significance_established": false
+}

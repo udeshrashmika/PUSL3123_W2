@@ -1,0 +1,25 @@
+{
+    "model_name": "batchnorm",
+    "run_type": "full",
+    "partition": "validation",
+    "selected_epoch": 12,
+    "num_samples": 5742,
+    "class_names": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "metrics": {
+        "loss": 1.476658614991393,
+        "accuracy": 0.5235109717868338,
+        "macro_precision": 0.53681065926306,
+        "macro_recall": 0.4812654224130518,
+        "macro_f1": 0.4960260242620646,
+        "weighted_f1": 0.5243495725514322
+    },
+    "test_dataset_used": false
+}
