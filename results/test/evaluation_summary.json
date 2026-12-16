@@ -1,0 +1,67 @@
+{
+    "model_name": "baseline",
+    "model_role": [
+        "baseline",
+        "final_selected_model"
+    ],
+    "run_type": "full",
+    "partition": "test",
+    "selected_epoch": 11,
+    "selection_metric": "validation_macro_f1",
+    "selection_metric_value": 0.5023978219562621,
+    "num_samples": 7178,
+    "correct_predictions": 3666,
+    "incorrect_predictions": 3512,
+    "class_names": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "class_counts": {
+        "angry": 958,
+        "disgust": 111,
+        "fear": 1024,
+        "happy": 1774,
+        "neutral": 1233,
+        "sad": 1247,
+        "surprise": 831
+    },
+    "metrics": {
+        "loss": 2.317898000239927,
+        "accuracy": 0.5107272220674283,
+        "macro_precision": 0.515246834765179,
+        "macro_recall": 0.49127489615887093,
+        "macro_f1": 0.5011815770451815,
+        "weighted_f1": 0.5148915460365254
+    },
+    "validation_metrics": {
+        "loss": 2.289448630805632,
+        "accuracy": 0.5214211076280042,
+        "macro_precision": 0.514222209257834,
+        "macro_recall": 0.4941031265195623,
+        "macro_f1": 0.5023978219562621,
+        "weighted_f1": 0.525723947954517
+    },
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "torch_version": "2.14.1+cu130",
+    "checkpoint_sha256": "10e8fa2b089adb412cea1a2709a708a73be89608eef19cc081ccf695bb98832e",
+    "selection_record_sha256": "996e228aa3b9286d956aed8d5d6416cce924a75536271295bc5ef714a6af9424",
+    "comparison_summary_sha256": "a5771895f452b251a9b5d2f9d321227a3eae0a9098d2e50a5876b1924780213e",
+    "manifest_sha256": {
+        "train_manifest.csv": "9b1a17c8995d5fab0e2c47d1a5648c5a1870c7f2f6711b8c0157771307fc62b6",
+        "validation_manifest.csv": "8b2cc89d8b8bfd8c9b6166b2ae62adb5477ac728f28d90063e1c401c87c466af"
+    },
+    "test_inventory_sha256": "00fe84c33bbf08f5c8419807a3896c91af32dd2b587849cc10c144652e5e3868",
+    "test_dataset_used": true,
+    "test_predictions_generated": 7178,
+    "test_evaluation_completed": true,
+    "model_retrained": false,
+    "model_selection_changed": false,
+    "model_parameters_changed": false,
+    "statistical_significance_established": false
+}

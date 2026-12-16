@@ -1,0 +1,8 @@
+Actual,angry,disgust,fear,happy,neutral,sad,surprise
+angry,426,7,117,84,125,173,26
+disgust,27,50,8,6,6,14,0
+fear,163,8,361,72,125,206,89
+happy,129,3,84,1236,170,124,28
+neutral,163,5,103,114,560,259,29
+sad,200,10,177,106,221,505,28
+surprise,43,5,113,56,36,50,528
