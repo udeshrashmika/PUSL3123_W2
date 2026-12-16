@@ -1,0 +1,4 @@
+# Preserve exact research record fingerprints.
+results/comparison/final/comparison_summary.json -text
+results/selection/final_model.json -text
+results/test/evaluation_summary.json -text
