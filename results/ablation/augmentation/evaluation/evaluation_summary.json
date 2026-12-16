@@ -1,0 +1,25 @@
+{
+    "model_name": "augmentation",
+    "run_type": "full",
+    "partition": "validation",
+    "selected_epoch": 20,
+    "num_samples": 5742,
+    "class_names": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "metrics": {
+        "loss": 1.1826100836685418,
+        "accuracy": 0.5489376523859283,
+        "macro_precision": 0.5153196533841998,
+        "macro_recall": 0.48589006321131495,
+        "macro_f1": 0.4926638254415647,
+        "weighted_f1": 0.5365374420335729
+    },
+    "test_dataset_used": false
+}
