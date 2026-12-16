@@ -40,6 +40,18 @@ from src.models.batchnorm_cnn import (
     BATCHNORM_MOMENTUM
 )
 
+from src.models.baseline_cnn import build_baseline_model
+
+from src.data.augmentation import (
+    get_training_augmentation,
+    get_augmentation_details
+)
+
+from .class_weights import (
+    build_weighted_criterion,
+    get_class_weight_details
+)
+
 EXPERIMENTS = {
     "batchnorm": {
         "builder": build_batchnorm_model,
@@ -61,6 +73,55 @@ EXPERIMENTS = {
         }
     }
 }
+
+
+# Member 3 independent ablation strategies
+
+EXPERIMENTS.update({
+    "augmentation": {
+        "builder": build_baseline_model,
+        "details": get_augmentation_details,
+        "training_transform": get_training_augmentation
+    },
+
+    "class_weighted": {
+        "builder": build_baseline_model,
+        "details": get_class_weight_details,
+        "training_criterion": build_weighted_criterion
+    }
+})
+
+
+def get_experiment_details(experiment):
+    """Resolve static or dynamically calculated metadata."""
+
+    details = experiment["details"]
+
+    return details() if callable(details) else details
+
+
+def prepare_training_components(experiment, device):
+    """Apply only the selected training improvement."""
+
+    train_loader, validation_loader = get_dataloaders(
+        batch_size=CONFIG.batch_size,
+        num_workers=CONFIG.num_workers
+    )
+
+    transform_factory = experiment.get("training_transform")
+
+    if transform_factory is not None:
+        train_loader.dataset.transform = transform_factory()
+
+    criterion_factory = experiment.get("training_criterion")
+
+    criterion = (
+        criterion_factory(device)
+        if criterion_factory is not None
+        else nn.CrossEntropyLoss()
+    )
+
+    return train_loader, validation_loader, criterion
 
 
 def verify_baseline_compatibility():
@@ -156,6 +217,7 @@ def train_experiment(experiment_name):
     verify_baseline_compatibility()
 
     experiment = EXPERIMENTS[experiment_name]
+    details = get_experiment_details(experiment)
 
     results_dir, checkpoint_dir = get_experiment_paths(
         experiment_name
@@ -188,9 +250,8 @@ def train_experiment(experiment_name):
             "CUDA is required for this experiment."
         )
 
-    train_loader, validation_loader = get_dataloaders(
-        batch_size=CONFIG.batch_size,
-        num_workers=CONFIG.num_workers
+    train_loader, validation_loader, training_criterion = (
+        prepare_training_components(experiment, device)
     )
 
     assert len(train_loader.dataset) == 22967
@@ -208,7 +269,8 @@ def train_experiment(experiment_name):
         device=device,
         results_dir=results_dir,
         checkpoint_dir=checkpoint_dir,
-        experiment_details=experiment["details"]
+        training_criterion=training_criterion,
+        experiment_details=details
     )
 
     checkpoint = torch.load(
@@ -224,7 +286,7 @@ def train_experiment(experiment_name):
     assert checkpoint["class_names"] == list(CLASS_NAMES)
 
     assert checkpoint["experiment_details"] == (
-        experiment["details"]
+        details
     )
 
     restored_model = experiment["builder"]()
@@ -259,6 +321,7 @@ def evaluate_experiment(experiment_name):
     baseline_summary = verify_baseline_compatibility()
 
     experiment = EXPERIMENTS[experiment_name]
+    details = get_experiment_details(experiment)
 
     results_dir, checkpoint_dir = get_experiment_paths(
         experiment_name
@@ -322,7 +385,7 @@ def evaluate_experiment(experiment_name):
     assert training_summary["test_dataset_used"] is False
 
     assert run_config["experiment_details"] == (
-        experiment["details"]
+        details
     )
 
     history = pd.read_csv(history_path)
@@ -350,7 +413,7 @@ def evaluate_experiment(experiment_name):
     )
 
     assert checkpoint["experiment_details"] == (
-        experiment["details"]
+        details
     )
 
     assert checkpoint["preprocessing"] == {
