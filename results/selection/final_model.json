@@ -1,0 +1,108 @@
+{
+    "selected_model": "baseline",
+    "selected_epoch": 11,
+    "selection_metric": "validation_macro_f1",
+    "selection_metric_value": 0.5023978219562621,
+    "selection_partition": "validation",
+    "tie_break": "earlier model in declared model order",
+    "selection_frozen": true,
+    "validation_metrics": {
+        "loss": 2.289448630805632,
+        "accuracy": 0.5214211076280042,
+        "macro_precision": 0.514222209257834,
+        "macro_recall": 0.4941031265195623,
+        "macro_f1": 0.5023978219562621,
+        "weighted_f1": 0.525723947954517
+    },
+    "candidate_ranking": [
+        {
+            "model": "baseline",
+            "selected_epoch": 11,
+            "validation_metrics": {
+                "loss": 2.289448630805632,
+                "accuracy": 0.5214211076280042,
+                "macro_precision": 0.514222209257834,
+                "macro_recall": 0.4941031265195623,
+                "macro_f1": 0.5023978219562621,
+                "weighted_f1": 0.525723947954517
+            }
+        },
+        {
+            "model": "dropout",
+            "selected_epoch": 13,
+            "validation_metrics": {
+                "loss": 1.372409324951597,
+                "accuracy": 0.5402298850574713,
+                "macro_precision": 0.557550782073044,
+                "macro_recall": 0.48501190506156827,
+                "macro_f1": 0.5011997956961275,
+                "weighted_f1": 0.5343905164009592
+            }
+        },
+        {
+            "model": "batchnorm",
+            "selected_epoch": 12,
+            "validation_metrics": {
+                "loss": 1.476658614991393,
+                "accuracy": 0.5235109717868338,
+                "macro_precision": 0.53681065926306,
+                "macro_recall": 0.4812654224130518,
+                "macro_f1": 0.4960260242620646,
+                "weighted_f1": 0.5243495725514322
+            }
+        },
+        {
+            "model": "augmentation",
+            "selected_epoch": 20,
+            "validation_metrics": {
+                "loss": 1.1826100836685418,
+                "accuracy": 0.5489376523859283,
+                "macro_precision": 0.5153196533841998,
+                "macro_recall": 0.48589006321131495,
+                "macro_f1": 0.4926638254415647,
+                "weighted_f1": 0.5365374420335729
+            }
+        },
+        {
+            "model": "class_weighted",
+            "selected_epoch": 9,
+            "validation_metrics": {
+                "loss": 1.5261760862892573,
+                "accuracy": 0.5026123301985371,
+                "macro_precision": 0.4695760828593873,
+                "macro_recall": 0.48596560950578305,
+                "macro_f1": 0.47505828106555026,
+                "weighted_f1": 0.5005470760828745
+            }
+        }
+    ],
+    "class_names": [
+        "angry",
+        "disgust",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "preprocessing": {
+        "image_size": 48,
+        "input_channels": 1,
+        "mean": [
+            0.5
+        ],
+        "std": [
+            0.5
+        ]
+    },
+    "checkpoint_relative_path": "checkpoints/baseline/best_model.pth",
+    "expected_checkpoint_sha256": "10e8fa2b089adb412cea1a2709a708a73be89608eef19cc081ccf695bb98832e",
+    "checkpoint_verified_at_selection": false,
+    "manifest_sha256": {
+        "train_manifest.csv": "9b1a17c8995d5fab0e2c47d1a5648c5a1870c7f2f6711b8c0157771307fc62b6",
+        "validation_manifest.csv": "8b2cc89d8b8bfd8c9b6166b2ae62adb5477ac728f28d90063e1c401c87c466af"
+    },
+    "comparison_summary_sha256": "a5771895f452b251a9b5d2f9d321227a3eae0a9098d2e50a5876b1924780213e",
+    "test_dataset_used": false,
+    "held_out_evaluation_completed": false
+}
