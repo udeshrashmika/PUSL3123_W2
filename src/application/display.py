@@ -1,415 +1,737 @@
-"""Render the live facial expression application interface."""
+"""
+Modern real-time FER2013 facial expression recognition dashboard.
+"""
 
-import cv2
+from functools import lru_cache
+import math
+
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 from src.application.config import (
+    BOX_THICKNESS,
     CLASS_NAMES,
     SHOW_FPS,
     SHOW_SCORES,
-    BOX_THICKNESS,
 )
 
 
 class ApplicationDisplay:
-    """Draw camera frames and classifier scores."""
 
     WIDTH = 1024
     HEIGHT = 620
 
-    VIDEO_X = 20
-    VIDEO_Y = 75
-    VIDEO_W = 640
-    VIDEO_H = 480
+    VIDEO_X, VIDEO_Y = 36, 130
+    VIDEO_W, VIDEO_H = 608, 414
 
-    BACKGROUND = (34, 23, 16)
-    PANEL = (57, 41, 29)
-    HEADER = (51, 36, 25)
-    WHITE = (245, 241, 237)
-    MUTED = (190, 165, 142)
-    GREEN = (166, 222, 57)
-    BLUE = (230, 156, 99)
-    TRACK = (88, 66, 48)
-    WARNING = (65, 183, 255)
+    BG = "#F0F3F8"
+    CARD = "#FFFFFF"
+    BORDER = "#DCE3EC"
 
-    FONT = cv2.FONT_HERSHEY_SIMPLEX
+    TEXT = "#162337"
+    MUTED = "#586B83"
+
+    ACCENT = "#087F73"
+    ACCENT_BG = "#E2F4F0"
+
+    SECONDARY = "#577FC4"
+    TRACK = "#E7EDF5"
+
+    VIDEO_BG = "#111B2B"
+
+    FACE_PRIMARY = "#64F4CD"
+    FACE_SECONDARY = "#9ABEFF"
+
+    WARNING = "#9B600D"
+    WARNING_BG = "#FFF3DF"
+
+    def __init__(self):
+        self._base = self._background()
+
+    @staticmethod
+    @lru_cache(maxsize=32)
+    def font(size, bold=False):
+
+        names = (
+            "C:/Windows/Fonts/segoeuib.ttf" if bold
+            else "C:/Windows/Fonts/segoeui.ttf",
+
+            "DejaVuSans-Bold.ttf" if bold
+            else "DejaVuSans.ttf",
+        )
+
+        for name in names:
+            try:
+                return ImageFont.truetype(name, size)
+            except OSError:
+                pass
+
+        return ImageFont.load_default(size=size)
 
     @classmethod
     def text(
         cls,
-        canvas,
-        message,
-        x,
-        y,
-        scale=0.55,
+        draw,
+        xy,
+        value,
+        size=14,
         color=None,
-        thickness=1,
+        bold=False,
+        anchor="lm"
     ):
-        """Draw antialiased text."""
 
-        if color is None:
-            color = cls.WHITE
-
-        cv2.putText(
-            canvas,
-            str(message),
-            (int(x), int(y)),
-            cls.FONT,
-            scale,
-            color,
-            thickness,
-            cv2.LINE_AA,
+        draw.text(
+            xy,
+            str(value),
+            font=cls.font(size, bold),
+            fill=color or cls.TEXT,
+            anchor=anchor
         )
 
-    def draw_faces(self, frame, boxes, predictions, primary):
-        """Annotate detected faces on a copy of the camera frame."""
+    @staticmethod
+    def rounded(
+        draw,
+        box,
+        fill,
+        radius=10,
+        outline=None
+    ):
 
-        image = frame.copy()
+        draw.rounded_rectangle(
+            box,
+            radius=radius,
+            fill=fill,
+            outline=outline,
+            width=1
+        )
 
-        for index, (box, prediction) in enumerate(
+    @staticmethod
+    def to_image(frame):
+
+        return Image.fromarray(
+            np.ascontiguousarray(frame[..., ::-1])
+        )
+
+    @staticmethod
+    def to_bgr(image):
+
+        return np.ascontiguousarray(
+            np.asarray(image)[..., ::-1]
+        )
+
+    @staticmethod
+    def score(value):
+
+        value = float(value)
+
+        return (
+            min(1.0, max(0.0, value))
+            if math.isfinite(value)
+            else 0.0
+        )
+
+    @staticmethod
+    def validate(frame, boxes, predictions):
+
+        if len(boxes) != len(predictions):
+
+            raise ValueError(
+                "Detection and prediction mismatch."
+            )
+
+        if (
+            not isinstance(frame, np.ndarray)
+            or frame.ndim != 3
+            or frame.shape[2] != 3
+            or frame.size == 0
+            or frame.dtype != np.uint8
+        ):
+
+            raise ValueError(
+                "Expected a valid uint8 BGR camera frame."
+            )
+
+    def _background(self):
+
+        image = Image.new(
+            "RGB",
+            (self.WIDTH, self.HEIGHT),
+            self.BG
+        )
+
+        d = ImageDraw.Draw(image)
+
+        self.rounded(
+            d,
+            (24, 21, 29, 65),
+            self.ACCENT,
+            3
+        )
+
+        self.text(
+            d,
+            (41, 34),
+            "Facial Expression Recognition",
+            25,
+            bold=True
+        )
+
+        self.text(
+            d,
+            (42, 62),
+            "FER2013  |  Real-time camera inference",
+            13,
+            self.MUTED
+        )
+
+        self.rounded(
+            d,
+            (898, 25, 1000, 59),
+            self.ACCENT_BG,
+            17
+        )
+
+        d.ellipse(
+            (912, 37, 922, 47),
+            fill=self.ACCENT
+        )
+
+        self.text(
+            d,
+            (931, 42),
+            "LIVE",
+            13,
+            self.ACCENT,
+            True
+        )
+
+
+        self.rounded(
+            d,
+            (24, 86, 656, 557),
+            self.CARD,
+            14,
+            self.BORDER
+        )
+
+        self.text(
+            d,
+            (40, 108),
+            "Live camera",
+            17,
+            bold=True
+        )
+
+        self.rounded(
+            d,
+            (36, 130, 643, 543),
+            self.VIDEO_BG,
+            9
+        )
+        self.rounded(
+            d,
+            (670, 86, 1000, 557),
+            self.CARD,
+            14,
+            self.BORDER
+        )
+
+        self.text(
+            d,
+            (687, 107),
+            "Top prediction",
+            15,
+            bold=True
+        )
+
+        if SHOW_SCORES:
+
+            self.text(
+                d,
+                (687, 225),
+                "Expression scores",
+                14,
+                bold=True
+            )
+
+        self.text(
+            d,
+            (687, 526),
+            "Scores shown for the largest face.",
+            12,
+            self.MUTED
+        )
+
+        self.text(
+            d,
+            (687, 542),
+            "Uncalibrated model estimates.",
+            12,
+            self.MUTED
+        )
+
+
+        self.rounded(
+            d,
+            (24, 572, 1000, 606),
+            self.CARD,
+            8,
+            self.BORDER
+        )
+
+        self.text(
+            d,
+            (39, 589),
+            "Baseline CNN",
+            13,
+            bold=True
+        )
+
+        self.text(
+            d,
+            (160, 589),
+            "CPU",
+            12,
+            self.MUTED
+        )
+
+        d.line(
+            (206, 580, 206, 598),
+            fill=self.BORDER
+        )
+
+        self.text(
+            d,
+            (983, 589),
+            "Q / ESC  -  Exit",
+            12,
+            self.MUTED,
+            anchor="rm"
+        )
+
+        return image
+
+    def _annotate(
+        self,
+        frame,
+        boxes,
+        predictions,
+        primary
+    ):
+
+        image = self.to_image(frame)
+
+        d = ImageDraw.Draw(image)
+
+        width, height = image.size
+
+        font_size = max(
+            11,
+            min(17, round(width / 43))
+        )
+
+        thickness = max(
+            1,
+            int(BOX_THICKNESS)
+        )
+
+        for i, (box, prediction) in enumerate(
             zip(boxes, predictions)
         ):
 
-            x, y, w, h = box
+            x, y, w, h = map(int, box)
 
-            color = self.GREEN if index == primary else self.BLUE
+            x0 = max(0, x)
+            y0 = max(0, y)
 
-            cv2.rectangle(
-                image,
-                (x, y),
-                (x + w, y + h),
-                color,
-                BOX_THICKNESS,
+            x1 = min(width - 1, x + w)
+            y1 = min(height - 1, y + h)
+
+            if x1 <= x0 or y1 <= y0:
+                continue
+
+            color = (
+                self.FACE_PRIMARY
+                if i == primary
+                else self.FACE_SECONDARY
+            )
+
+            d.rectangle(
+                (x0, y0, x1, y1),
+                outline=color,
+                width=thickness
             )
 
             label = (
                 f"{prediction.label.capitalize()} "
-                f"{prediction.score * 100:.1f}%"
+                f"{self.score(prediction.score):.1%}"
             )
 
-            size = cv2.getTextSize(
-                label,
-                self.FONT,
-                0.55,
-                1,
-            )[0]
+            label_w = min(
+                width,
+                math.ceil(
+                    d.textlength(
+                        label,
+                        font=self.font(
+                            font_size,
+                            True
+                        )
+                    )
+                ) + 14
+            )
+
+            label_h = font_size + 10
 
             left = max(
                 0,
-                min(x, image.shape[1] - size[0] - 12),
+                min(x0, width - label_w)
             )
 
-            bottom = max(26, y)
+            top = max(
+                0,
+                min(
+                    y0 - label_h - 2
+                    if y0 >= label_h + 2
+                    else y0,
+                    height - label_h
+                )
+            )
 
-            cv2.rectangle(
-                image,
-                (left, bottom - 26),
-                (left + size[0] + 12, bottom),
+            self.rounded(
+                d,
+                (
+                    left,
+                    top,
+                    min(
+                        width - 1,
+                        left + label_w - 1
+                    ),
+                    min(
+                        height - 1,
+                        top + label_h - 1
+                    )
+                ),
                 color,
-                -1,
+                4
             )
 
             self.text(
-                image,
+                d,
+                (
+                    left + 7,
+                    top + label_h // 2
+                ),
                 label,
-                left + 6,
-                bottom - 7,
-                0.55,
-                self.BACKGROUND,
+                font_size,
+                self.VIDEO_BG,
+                True
             )
 
         return image
 
-    def draw_scores(self, canvas, prediction):
-        """Render all seven softmax model scores."""
+    def draw_faces(
+        self,
+        frame,
+        boxes,
+        predictions,
+        primary
+    ):
 
-        self.text(
-            canvas,
-            "EXPRESSION SCORES",
-            701,
-            220,
-            0.52,
-            self.MUTED,
+        self.validate(
+            frame,
+            boxes,
+            predictions
         )
 
-        for index, name in enumerate(CLASS_NAMES):
+        return self.to_bgr(
+            self._annotate(
+                frame,
+                boxes,
+                predictions,
+                primary
+            )
+        )
 
-            y = 252 + index * 39
+    def _paint_scores(self, d, prediction):
 
-            score = (
-                prediction.scores[index]
+        if not SHOW_SCORES:
+            return
+
+        for i, name in enumerate(CLASS_NAMES):
+
+            y = 248 + i * 38
+
+            value = (
+                self.score(prediction.scores[i])
                 if prediction is not None
                 else 0.0
             )
 
+            winner = (
+                prediction is not None
+                and prediction.class_index == i
+            )
+
             color = (
-                self.GREEN
-                if prediction is not None
-                and prediction.class_index == index
-                else self.BLUE
+                self.ACCENT
+                if winner
+                else self.SECONDARY
             )
 
             self.text(
-                canvas,
+                d,
+                (687, y),
                 name.capitalize(),
-                701,
-                y,
-                0.48,
+                13,
+                self.ACCENT
+                if winner
+                else self.TEXT,
+                winner
             )
 
-            cv2.rectangle(
-                canvas,
-                (783, y - 10),
-                (913, y),
+            self.text(
+                d,
+                (982, y),
+                f"{value:.1%}"
+                if prediction is not None
+                else "--",
+                13,
+                self.ACCENT
+                if winner
+                else self.MUTED,
+                winner,
+                "rm"
+            )
+
+            self.rounded(
+                d,
+                (
+                    687,
+                    y + 12,
+                    982,
+                    y + 20
+                ),
                 self.TRACK,
-                -1,
+                4
             )
 
-            bar_width = int(130 * max(0.0, min(1.0, score)))
+            filled = round(
+                295 * value
+            )
 
-            if bar_width > 0:
+            if filled > 0:
 
-                cv2.rectangle(
-                    canvas,
-                    (783, y - 10),
-                    (783 + bar_width, y),
+                self.rounded(
+                    d,
+                    (
+                        687,
+                        y + 12,
+                        687 + filled,
+                        y + 20
+                    ),
                     color,
-                    -1,
+                    min(4, filled // 2)
                 )
 
-            value = (
-                f"{score * 100:.1f}%"
-                if prediction is not None
-                else "--"
-            )
+    def draw_scores(self, canvas, prediction):
 
-            self.text(
-                canvas,
-                value,
-                924,
-                y,
-                0.45,
-            )
+        image = self.to_image(canvas)
 
-    def render(self, frame, boxes, predictions, fps):
-        """Build one complete application screen."""
-
-        if len(boxes) != len(predictions):
-            raise ValueError("Detection and prediction mismatch.")
-
-        if (
-            not isinstance(frame, np.ndarray)
-            or frame.size == 0
-            or frame.ndim != 3
-            or frame.shape[2] != 3
-        ):
-            raise ValueError("Expected a valid BGR camera frame.")
-
-        canvas = np.full(
-            (self.HEIGHT, self.WIDTH, 3),
-            self.BACKGROUND,
-            dtype=np.uint8,
+        self._paint_scores(
+            ImageDraw.Draw(image),
+            prediction
         )
 
-        cv2.rectangle(
-            canvas,
-            (0, 0),
-            (self.WIDTH - 1, 57),
-            self.HEADER,
-            -1,
+        canvas[...] = self.to_bgr(image)
+
+    def render(
+        self,
+        frame,
+        boxes,
+        predictions,
+        fps
+    ):
+
+        self.validate(
+            frame,
+            boxes,
+            predictions
         )
 
-        cv2.circle(
-            canvas,
-            (30, 29),
-            7,
-            self.GREEN,
-            -1,
-        )
-
-        self.text(
-            canvas,
-            "Facial Expression Recognition",
-            50,
-            37,
-            0.78,
-            self.WHITE,
-            2,
-        )
-
-        self.text(
-            canvas,
-            "LIVE",
-            935,
-            36,
-            0.58,
-            self.GREEN,
-            2,
-        )
-
-        primary = None
-        prediction = None
-
-        if boxes:
-
-            primary = max(
+        primary = (
+            max(
                 range(len(boxes)),
-                key=lambda i: boxes[i][2] * boxes[i][3],
+                key=lambda i: (
+                    boxes[i][2] * boxes[i][3]
+                )
             )
+            if boxes
+            else None
+        )
 
-            prediction = predictions[primary]
+        prediction = (
+            predictions[primary]
+            if primary is not None
+            else None
+        )
 
-        annotated = self.draw_faces(
+        canvas = self._base.copy()
+
+        d = ImageDraw.Draw(canvas)
+
+        image = self._annotate(
             frame,
             boxes,
             predictions,
-            primary,
+            primary
         )
 
-        height, width = annotated.shape[:2]
+        width, height = image.size
 
         scale = min(
             self.VIDEO_W / width,
-            self.VIDEO_H / height,
+            self.VIDEO_H / height
         )
 
-        new_w = max(1, round(width * scale))
-        new_h = max(1, round(height * scale))
+        new_w = max(
+            1,
+            round(width * scale)
+        )
 
-        preview = cv2.resize(
-            annotated,
+        new_h = max(
+            1,
+            round(height * scale)
+        )
+
+        preview = image.resize(
             (new_w, new_h),
+            Image.Resampling.BILINEAR
         )
 
-        x = self.VIDEO_X + (self.VIDEO_W - new_w) // 2
-        y = self.VIDEO_Y + (self.VIDEO_H - new_h) // 2
+        x = (
+            self.VIDEO_X
+            + (self.VIDEO_W - new_w) // 2
+        )
 
-        canvas[y:y + new_h, x:x + new_w] = preview
+        y = (
+            self.VIDEO_Y
+            + (self.VIDEO_H - new_h) // 2
+        )
 
-        if SHOW_FPS:
-
-            cv2.rectangle(
-                canvas,
-                (30, 510),
-                (177, 544),
-                self.HEADER,
-                -1,
-            )
-
-            self.text(
-                canvas,
-                f"FPS: {fps:.1f}",
-                41,
-                534,
-                0.58,
-                self.GREEN,
-                2,
-            )
-
-        cv2.rectangle(
-            canvas,
-            (680, 75),
-            (1004, 555),
-            self.PANEL,
-            -1,
+        canvas.paste(
+            preview,
+            (x, y)
         )
 
         self.text(
-            canvas,
-            "TOP PREDICTION",
-            701,
-            106,
-            0.52,
+            d,
+            (639, 108),
+            f"{width} x {height}",
+            12,
             self.MUTED,
+            anchor="rm"
         )
+
 
         if prediction is None:
 
+            self.rounded(
+                d,
+                (686, 124, 984, 205),
+                self.WARNING_BG,
+                9
+            )
+
             self.text(
-                canvas,
+                d,
+                (699, 152),
                 "No face detected",
-                701,
-                151,
-                0.65,
+                21,
                 self.WARNING,
-                2,
+                True
+            )
+
+            self.text(
+                d,
+                (699, 183),
+                "Look toward the camera.",
+                12,
+                self.WARNING
             )
 
         else:
 
+            self.rounded(
+                d,
+                (686, 124, 984, 205),
+                self.ACCENT_BG,
+                9
+            )
+
             self.text(
-                canvas,
+                d,
+                (699, 150),
                 prediction.label.capitalize(),
-                701,
-                151,
-                0.85,
-                self.GREEN,
-                2,
+                27,
+                self.ACCENT,
+                True
             )
 
             self.text(
-                canvas,
-                f"{prediction.score * 100:.1f}%",
-                701,
-                181,
-                0.65,
-                self.WHITE,
-                2,
+                d,
+                (972, 150),
+                f"{self.score(prediction.score):.1%}",
+                21,
+                self.ACCENT,
+                True,
+                "rm"
             )
 
-        cv2.line(
-            canvas,
-            (701, 195),
-            (982, 195),
-            self.TRACK,
-            1,
+            self.text(
+                d,
+                (699, 183),
+                "Highest model score",
+                12,
+                self.ACCENT
+            )
+
+
+        self._paint_scores(
+            d,
+            prediction
         )
 
-        if SHOW_SCORES:
-            self.draw_scores(canvas, prediction)
 
         self.text(
-            canvas,
-            "Scores refer to the largest face.",
-            701,
-            519,
-            0.43,
-            self.MUTED,
+            d,
+            (221, 589),
+            f"Faces: {len(boxes)}",
+            12,
+            self.TEXT
         )
 
-        self.text(
-            canvas,
-            "Model scores are estimates.",
-            701,
-            540,
-            0.43,
-            self.MUTED,
-        )
+        if SHOW_FPS:
 
-        cv2.rectangle(
-            canvas,
-            (20, 570),
-            (1004, 608),
-            self.HEADER,
-            -1,
-        )
+            fps = float(fps)
 
-        self.text(
-            canvas,
-            f"Baseline CNN   |   CPU   |   Faces: {len(boxes)}",
-            35,
-            595,
-            0.51,
-            self.WHITE,
-        )
+            fps = (
+                max(0.0, fps)
+                if math.isfinite(fps)
+                else 0.0
+            )
 
-        self.text(
-            canvas,
-            "Q / ESC: Exit",
-            860,
-            595,
-            0.5,
-            self.MUTED,
-        )
+            d.line(
+                (305, 580, 305, 598),
+                fill=self.BORDER
+            )
 
-        return canvas
+            self.text(
+                d,
+                (321, 589),
+                f"FPS: {fps:.1f}",
+                12,
+                self.ACCENT,
+                True
+            )
+
+        return self.to_bgr(canvas)
