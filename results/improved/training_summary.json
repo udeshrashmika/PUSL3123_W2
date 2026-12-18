@@ -1,0 +1,32 @@
+{
+    "model_name": "improved",
+    "run_type": "full",
+    "epochs_completed": 50,
+    "best_epoch": 50,
+    "best_validation_macro_f1": 0.5591160750470797,
+    "best_epoch_metrics": {
+        "epoch": 50,
+        "learning_rate": 0.00025,
+        "next_learning_rate": 0.00025,
+        "train_loss": 0.9164491271704829,
+        "validation_loss": 0.9494346353659767,
+        "train_accuracy": 0.6585100361388079,
+        "validation_accuracy": 0.6548241030999652,
+        "train_macro_precision": 0.6177943597113664,
+        "validation_macro_precision": 0.6642649223637587,
+        "train_macro_recall": 0.5617399360342566,
+        "validation_macro_recall": 0.5579409205993571,
+        "train_macro_f1": 0.563253283358139,
+        "validation_macro_f1": 0.5591160750470797,
+        "train_weighted_f1": 0.6489445079579458,
+        "validation_weighted_f1": 0.6481394726227228,
+        "training_samples": 22967,
+        "validation_samples": 5742,
+        "epoch_seconds": 48.09084499999881
+    },
+    "early_stopped": false,
+    "total_training_seconds": 2540.4000452,
+    "peak_allocated_gpu_memory_mib": 186.7421875,
+    "checkpoint_sha256": "c7920954aaa6d126c7a6ad0c94f569aa512ad94533d594f95e2a320c15b58e76",
+    "test_dataset_used": false
+}
