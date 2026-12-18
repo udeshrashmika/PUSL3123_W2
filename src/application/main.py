@@ -1,5 +1,4 @@
-"""Run the real-time facial expression classification application."""
-
+import argparse
 import time
 
 import cv2
@@ -11,25 +10,49 @@ from src.application.config import (
     MODEL_NAME,
 )
 
+from src.application.model_loader import (
+    load_model,
+    MODEL_REGISTRY,
+)
+
 from src.application.webcam import Webcam
-from src.application.face_detector import FaceDetector
+from src.application.yunet_face_detector import YuNetFaceDetector
 from src.application.emotion_predictor import EmotionPredictor
 from src.application.display import ApplicationDisplay
 
 
-def run_application():
+def run_application(model_name=MODEL_NAME):
     """Capture, detect, classify and display live camera frames."""
 
     print("=" * 65)
     print("FER2013 - FACIAL EXPRESSION RECOGNITION")
     print("=" * 65)
 
-    print("Model:", MODEL_NAME)
+    print("Model:", model_name.upper())
     print("Device:", DEVICE)
 
-    detector = FaceDetector()
-    predictor = EmotionPredictor()
+    model = load_model(
+        model_name=model_name
+    )
+
+    parameter_count = sum(
+        parameter.numel()
+        for parameter in model.parameters()
+    )
+
+    print(
+        "Model parameters:",
+        f"{parameter_count:,}"
+    )
+
+    detector = YuNetFaceDetector()
+
+    predictor = EmotionPredictor(
+        model=model
+    )
+
     display = ApplicationDisplay()
+
     camera = Webcam()
 
     print("Trained model loaded successfully.")
@@ -62,17 +85,21 @@ def run_application():
             )
 
             start = time.perf_counter()
+
             previous = start
 
             while True:
 
                 frame = camera.read()
 
-                frame = cv2.flip(frame, 1)
+                frame = cv2.flip(
+                    frame,
+                    1
+                )
 
                 gray = detector.to_grayscale(frame)
 
-                boxes = detector.detect(gray)
+                boxes = detector.detect(frame)
 
                 results = []
 
@@ -103,6 +130,7 @@ def run_application():
                 now = time.perf_counter()
 
                 interval = now - previous
+
                 previous = now
 
                 if interval > 0:
@@ -122,7 +150,10 @@ def run_application():
                     fps,
                 )
 
-                cv2.imshow(WINDOW_TITLE, screen)
+                cv2.imshow(
+                    WINDOW_TITLE,
+                    screen
+                )
 
                 frames += 1
 
@@ -133,12 +164,14 @@ def run_application():
                     ord(QUIT_KEY.upper()),
                     27,
                 ):
+
                     break
 
                 if cv2.getWindowProperty(
                     WINDOW_TITLE,
                     cv2.WND_PROP_VISIBLE,
                 ) < 1:
+
                     break
 
     except KeyboardInterrupt:
@@ -154,36 +187,85 @@ def run_application():
         )
 
         camera.release()
+
         cv2.destroyAllWindows()
 
     print("\n" + "=" * 65)
     print("APPLICATION SESSION SUMMARY")
     print("=" * 65)
 
+    print("Model:", model_name.upper())
+
+    print("Device:", DEVICE)
+
+    print("Model parameters:", f"{parameter_count:,}")
+
     print("Frames processed:", frames)
+
     print("Frames with faces:", face_frames)
+
     print("Total predictions:", predictions_count)
+
     print("Maximum faces:", maximum_faces)
-    print("Duration:", round(duration, 2), "seconds")
+
+    print(
+        "Duration:",
+        round(duration, 2),
+        "seconds"
+    )
 
     if duration > 0:
-        print("Average FPS:", round(frames / duration, 2))
+
+        print(
+            "Average FPS:",
+            round(frames / duration, 2)
+        )
 
     if face_frames > 0:
 
         print(
             "Average prediction batch time:",
-            round(prediction_time * 1000 / face_frames, 3),
+            round(
+                prediction_time * 1000 / face_frames,
+                3
+            ),
             "ms",
         )
 
     print("Camera released:", not camera.is_open())
+
     print("Images saved: NO")
+
     print("Video recorded: NO")
+
     print("Model retrained: NO")
+
     print("Application closed.")
+
     print("=" * 65)
 
 
+def main():
+    """Select and launch a trained model."""
+
+    parser = argparse.ArgumentParser(
+        description="Real-time facial expression recognition."
+    )
+
+    parser.add_argument(
+        "--model",
+        choices=tuple(MODEL_REGISTRY),
+        default=MODEL_NAME,
+        help="Select the trained CNN architecture."
+    )
+
+    args = parser.parse_args()
+
+    run_application(
+        model_name=args.model
+    )
+
+
 if __name__ == "__main__":
-    run_application()
+
+    main()
