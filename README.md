@@ -1,4 +1,4 @@
-﻿# Facial Expression Recognition Using Deep Learning
+# Facial Expression Recognition Using Deep Learning
 
 <!-- MEMBER4_APPLICATION_START -->
 
@@ -15,12 +15,12 @@ Member 4 using a CPU-based execution environment.
 ### Application Features
 
 - Live webcam capture.
-- Frontal face detection using OpenCV.
+- OpenCV Haar face detection with eye verification and duplicate filtering.
 - Multiple-face classification.
 - Seven facial expression categories.
-- Real-time bounding boxes and predicted labels.
-- Individual softmax score bars.
-- Live FPS monitoring.
+- A bounding box, predicted expression and percentage score for each face.
+- Score smoothing across frames for the largest face.
+- During continuous tracking, the label and score for that face refresh every 0.5 seconds.
 - CPU-compatible model inference.
 - Automatic camera resource cleanup.
 - Local processing without image or video recording.
@@ -48,7 +48,8 @@ flowchart TD
     E --> F[48 x 48 preprocessing]
     F --> G[Trained baseline CNN]
     G --> H[Seven expression scores]
-    H --> I[Graphical interface]
+    H --> L[Smooth scores for the largest face]
+    L --> I[Show labels and scores on the webcam feed]
     D -->|No| I
     I --> J{Exit requested?}
     J -->|No| A
@@ -781,7 +782,7 @@ Member 4 implemented the following application components:
 - Face-region preprocessing.
 - Selected CNN checkpoint loading.
 - Real-time expression classification.
-- Display of model scores.
+- Display of the top expression and its score for each detected face.
 - Functional webcam testing.
 
 The application preserves the original baseline checkpoint,
