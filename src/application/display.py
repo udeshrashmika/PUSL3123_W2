@@ -1,9 +1,21 @@
 """
 Modern real-time FER2013 facial expression recognition dashboard.
+
+Features:
+- Live webcam interface
+- Multiple-face bounding boxes
+- Seven expression score bars
+- Temporal prediction smoothing
+- Stable prediction panel
+- Automatic no-face reset
+- Live FPS monitoring
 """
 
-from functools import lru_cache
 import math
+import time
+
+from functools import lru_cache
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -18,11 +30,18 @@ from src.application.config import (
 
 class ApplicationDisplay:
 
+
     WIDTH = 1024
     HEIGHT = 620
 
     VIDEO_X, VIDEO_Y = 36, 130
     VIDEO_W, VIDEO_H = 608, 414
+
+    SCORE_SMOOTHING_SECONDS = 0.65
+    SCORE_REFRESH_SECONDS = 0.5
+
+    FACE_MATCH_IOU = 0.25
+    MAX_FRAME_GAP_SECONDS = 1.5
 
     BG = "#F0F3F8"
     CARD = "#FFFFFF"
@@ -46,27 +65,41 @@ class ApplicationDisplay:
     WARNING_BG = "#FFF3DF"
 
     def __init__(self):
+
         self._base = self._background()
+
+        self._reset_scores()
 
     @staticmethod
     @lru_cache(maxsize=32)
     def font(size, bold=False):
 
         names = (
-            "C:/Windows/Fonts/segoeuib.ttf" if bold
+            "C:/Windows/Fonts/segoeuib.ttf"
+            if bold
             else "C:/Windows/Fonts/segoeui.ttf",
 
-            "DejaVuSans-Bold.ttf" if bold
+            "DejaVuSans-Bold.ttf"
+            if bold
             else "DejaVuSans.ttf",
         )
 
         for name in names:
+
             try:
-                return ImageFont.truetype(name, size)
+
+                return ImageFont.truetype(
+                    name,
+                    size
+                )
+
             except OSError:
+
                 pass
 
-        return ImageFont.load_default(size=size)
+        return ImageFont.load_default(
+            size=size
+        )
 
     @classmethod
     def text(
@@ -109,7 +142,9 @@ class ApplicationDisplay:
     def to_image(frame):
 
         return Image.fromarray(
-            np.ascontiguousarray(frame[..., ::-1])
+            np.ascontiguousarray(
+                frame[..., ::-1]
+            )
         )
 
     @staticmethod
@@ -150,6 +185,162 @@ class ApplicationDisplay:
             raise ValueError(
                 "Expected a valid uint8 BGR camera frame."
             )
+
+    def _reset_scores(self):
+
+        self._last_box = None
+
+        self._last_frame_at = None
+
+        self._last_display_at = None
+
+        self._average_scores = None
+
+        self._visible_prediction = None
+
+    @staticmethod
+    def _iou(a, b):
+
+        ax, ay, aw, ah = map(float, a)
+
+        bx, by, bw, bh = map(float, b)
+
+        overlap_width = max(
+            0.0,
+            min(ax + aw, bx + bw)
+            - max(ax, bx)
+        )
+
+        overlap_height = max(
+            0.0,
+            min(ay + ah, by + bh)
+            - max(ay, by)
+        )
+
+        overlap = (
+            overlap_width
+            * overlap_height
+        )
+
+        union = (
+            max(0.0, aw * ah)
+            + max(0.0, bw * bh)
+            - overlap
+        )
+
+        return (
+            overlap / union
+            if union > 0
+            else 0.0
+        )
+
+    def _stable_prediction(
+        self,
+        box,
+        prediction
+    ):
+
+        now = time.monotonic()
+
+        scores = np.asarray(
+            prediction.scores,
+            dtype=np.float64
+        )
+
+        if (
+            scores.shape != (len(CLASS_NAMES),)
+            or not np.isfinite(scores).all()
+        ):
+
+            self._reset_scores()
+
+            return prediction
+
+        scores = np.clip(
+            scores,
+            0.0,
+            1.0
+        )
+
+        total = scores.sum()
+
+        if total <= 0.0:
+
+            self._reset_scores()
+
+            return prediction
+
+        scores = scores / total
+
+        dt = (
+            now - self._last_frame_at
+            if self._last_frame_at is not None
+            else 0.0
+        )
+
+        same_face = (
+            self._last_box is not None
+            and 0.0 <= dt <= self.MAX_FRAME_GAP_SECONDS
+            and self._iou(
+                self._last_box,
+                box
+            ) >= self.FACE_MATCH_IOU
+        )
+
+        if not same_face:
+
+            self._reset_scores()
+
+            self._average_scores = scores.copy()
+
+        else:
+
+            alpha = -math.expm1(
+                -dt / self.SCORE_SMOOTHING_SECONDS
+            )
+
+            self._average_scores = (
+                (1.0 - alpha)
+                * self._average_scores
+                + alpha * scores
+            )
+
+        self._last_box = tuple(box)
+
+        self._last_frame_at = now
+
+        if (
+            self._visible_prediction is None
+
+            or now - self._last_display_at
+            >= self.SCORE_REFRESH_SECONDS
+        ):
+
+            winner = int(
+                np.argmax(
+                    self._average_scores
+                )
+            )
+
+            self._visible_prediction = SimpleNamespace(
+
+                class_index=winner,
+
+                label=CLASS_NAMES[winner],
+
+                score=float(
+                    self._average_scores[winner]
+                ),
+
+                scores=tuple(
+                    float(value)
+                    for value in self._average_scores
+                )
+            )
+
+            self._last_display_at = now
+
+        return self._visible_prediction
 
     def _background(self):
 
@@ -205,7 +396,6 @@ class ApplicationDisplay:
             True
         )
 
-
         self.rounded(
             d,
             (24, 86, 656, 557),
@@ -228,6 +418,7 @@ class ApplicationDisplay:
             self.VIDEO_BG,
             9
         )
+
         self.rounded(
             d,
             (670, 86, 1000, 557),
@@ -265,11 +456,10 @@ class ApplicationDisplay:
         self.text(
             d,
             (687, 542),
-            "Uncalibrated model estimates.",
+            "Smoothed, uncalibrated scores.",
             12,
             self.MUTED
         )
-
 
         self.rounded(
             d,
@@ -311,6 +501,7 @@ class ApplicationDisplay:
 
         return image
 
+
     def _annotate(
         self,
         frame,
@@ -348,6 +539,7 @@ class ApplicationDisplay:
             y1 = min(height - 1, y + h)
 
             if x1 <= x0 or y1 <= y0:
+
                 continue
 
             color = (
@@ -452,9 +644,14 @@ class ApplicationDisplay:
             )
         )
 
-    def _paint_scores(self, d, prediction):
+    def _paint_scores(
+        self,
+        d,
+        prediction
+    ):
 
         if not SHOW_SCORES:
+
             return
 
         for i, name in enumerate(CLASS_NAMES):
@@ -533,7 +730,11 @@ class ApplicationDisplay:
                     min(4, filled // 2)
                 )
 
-    def draw_scores(self, canvas, prediction):
+    def draw_scores(
+        self,
+        canvas,
+        prediction
+    ):
 
         image = self.to_image(canvas)
 
@@ -569,11 +770,26 @@ class ApplicationDisplay:
             else None
         )
 
-        prediction = (
-            predictions[primary]
-            if primary is not None
-            else None
+        displayed_predictions = list(
+            predictions
         )
+
+        if primary is None:
+
+            self._reset_scores()
+
+            prediction = None
+
+        else:
+
+            prediction = self._stable_prediction(
+                boxes[primary],
+                predictions[primary]
+            )
+
+            displayed_predictions[primary] = (
+                prediction
+            )
 
         canvas = self._base.copy()
 
@@ -582,7 +798,7 @@ class ApplicationDisplay:
         image = self._annotate(
             frame,
             boxes,
-            predictions,
+            displayed_predictions,
             primary
         )
 
@@ -631,7 +847,6 @@ class ApplicationDisplay:
             self.MUTED,
             anchor="rm"
         )
-
 
         if prediction is None:
 
@@ -690,17 +905,15 @@ class ApplicationDisplay:
             self.text(
                 d,
                 (699, 183),
-                "Highest model score",
+                "Highest smoothed score",
                 12,
                 self.ACCENT
             )
-
 
         self._paint_scores(
             d,
             prediction
         )
-
 
         self.text(
             d,
