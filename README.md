@@ -1,5 +1,301 @@
 ﻿# Facial Expression Recognition Using Deep Learning
 
+<!-- MEMBER4_APPLICATION_START -->
+
+## Real-Time Facial Expression Recognition Application
+
+The project includes a working desktop application
+that integrates the selected FER2013 convolutional
+neural network with live webcam capture and OpenCV
+face detection.
+
+The application was implemented and evaluated by
+Member 4 using a CPU-based execution environment.
+
+### Application Features
+
+- Live webcam capture.
+- Frontal face detection using OpenCV.
+- Multiple-face classification.
+- Seven facial expression categories.
+- Real-time bounding boxes and predicted labels.
+- Individual softmax score bars.
+- Live FPS monitoring.
+- CPU-compatible model inference.
+- Automatic camera resource cleanup.
+- Local processing without image or video recording.
+
+### Supported Expression Categories
+
+| Index | Expression |
+|---:|---|
+| 0 | Angry |
+| 1 | Disgust |
+| 2 | Fear |
+| 3 | Happy |
+| 4 | Neutral |
+| 5 | Sad |
+| 6 | Surprise |
+
+### Application Architecture
+
+```mermaid
+flowchart TD
+    A[Live webcam] --> B[Grayscale conversion]
+    B --> C[Face detection]
+    C --> D{Faces detected?}
+    D -->|Yes| E[Face cropping]
+    E --> F[48 x 48 preprocessing]
+    F --> G[Trained baseline CNN]
+    G --> H[Seven expression scores]
+    H --> I[Graphical interface]
+    D -->|No| I
+    I --> J{Exit requested?}
+    J -->|No| A
+    J -->|Yes| K[Release camera]
+```
+
+## Quick Start - CPU Application
+
+The following instructions describe the tested
+Windows 11 and Python 3.14 x64 environment.
+
+The application does not require the original FER2013
+dataset, additional training or an NVIDIA GPU.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/udeshrashmika/PUSL3123_W2.git
+Set-Location PUSL3123_W2
+```
+
+### 2. Create a Python virtual environment
+
+```powershell
+python -m venv .venv
+```
+
+### 3. Install CPU PyTorch
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.14.1+cpu torchvision==0.29.1+cpu --index-url https://download.pytorch.org/whl/cpu
+```
+
+### 4. Install application dependencies
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-member4.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+### 5. Verify the trained checkpoint
+
+The application requires the following trained model.
+
+```text
+checkpoints/baseline/best_model.pth
+```
+
+Verify checkpoint integrity before running the application.
+
+```powershell
+.\.venv\Scripts\python.exe -c "from src.application.model_loader import verify_checkpoint; verify_checkpoint(); print('Checkpoint verified')"
+```
+
+The selected checkpoint has the following SHA-256 fingerprint.
+
+```text
+10e8fa2b089adb412cea1a2709a708a73be89608eef19cc081ccf695bb98832e
+```
+
+### 6. Start the application
+
+```powershell
+.\.venv\Scripts\python.exe -m src.application.main
+```
+
+Allow camera access if requested by the operating system.
+
+| Control | Action |
+|---|---|
+| Q | Exit application |
+| ESC | Exit application |
+| Close window | Request application exit |
+
+The default camera index is zero.
+
+Camera and application settings can be adjusted in
+[config.py](src/application/config.py).
+
+## Application Implementation
+
+```text
+src/application/
+|-- __init__.py
+|-- config.py
+|-- model_loader.py
+|-- webcam.py
+|-- face_detector.py
+|-- emotion_predictor.py
+|-- display.py
+|-- main.py
+|-- benchmark.py
+```
+
+| Module | Responsibility |
+|---|---|
+| [Configuration](src/application/config.py) | Shared application settings |
+| [Model loader](src/application/model_loader.py) | Checkpoint validation and loading |
+| [Webcam](src/application/webcam.py) | Camera capture and cleanup |
+| [Face detector](src/application/face_detector.py) | Face detection and cropping |
+| [Expression predictor](src/application/emotion_predictor.py) | CNN classification |
+| [Display](src/application/display.py) | Graphical interface |
+| [Main](src/application/main.py) | Application integration |
+| [Benchmark](src/application/benchmark.py) | Performance measurement |
+
+## Application Performance
+
+The following measurements were collected during a
+dedicated application benchmark.
+
+### Hardware and configuration
+
+| Component | Configuration |
+|---|---|
+| Processor | Intel Core i5-1335U |
+| RAM | Approximately 8 GB |
+| Execution device | CPU |
+| Camera resolution | 640 x 480 |
+| Python | 3.14.11 |
+| PyTorch | 2.14.1+cpu |
+| Torchvision | 0.29.1+cpu |
+| OpenCV package | 4.13.0.92 |
+| Warm-up | 5 seconds |
+
+### Measured results
+
+| Metric | Result |
+|---|---:|
+| Benchmark duration | 60.0458 seconds |
+| Total frames processed | 793 |
+| Frames with detections | 775 |
+| Total predictions | 780 |
+| Average application FPS | 13.2066 |
+| Average frame processing time | 75.6975 ms |
+| Average face detection time | 37.2938 ms |
+| Average prediction batch time | 9.857 ms |
+| Median prediction batch time | 7.5235 ms |
+| 95th percentile prediction batch time | 22.843 ms |
+| Average rendering time | 20.6644 ms |
+| Frames containing detections | 97.7301% |
+
+Prediction batch timing includes cropping, preprocessing
+and classification on frames containing detected faces.
+
+The percentage of frames containing detections describes
+detection frequency. It does not measure recognition
+accuracy.
+
+### Performance Visualisations
+
+#### Application frame rate
+
+![Application FPS](results/application/fps_over_time.png)
+
+#### Prediction latency
+
+![Prediction latency](results/application/inference_latency.png)
+
+#### Processing time comparison
+
+![Processing time](results/application/processing_time_comparison.png)
+
+### Supporting Benchmark Evidence
+
+- [Benchmark summary](results/application/benchmark_summary.json)
+- [Frame-level measurements](results/application/performance_metrics.csv)
+
+The benchmark protects previously recorded outputs
+against accidental replacement.
+
+## Application Testing
+
+Member 4 implemented 20 automated regression tests.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_member4.py" -v
+```
+
+| Measurement | Recorded result |
+|---|---:|
+| Tests executed | 20 |
+| Tests passed | 20 |
+| Failures | 0 |
+| Errors | 0 |
+
+The application tests cover configuration, trained model
+integrity, inference, preprocessing, camera management,
+face detection, graphical rendering and benchmark
+consistency.
+
+[Test implementation](tests/test_member4.py)
+
+## Selected Model and Application Limitations
+
+The application uses the original baseline CNN selected
+through validation Macro F1.
+
+| Metric | Recorded result |
+|---|---:|
+| Selected epoch | 11 |
+| Model parameters | 1,199,495 |
+| Validation Macro F1 | 50.24% |
+| Held-out test accuracy | 51.07% |
+| Held-out test Macro F1 | 50.12% |
+| Held-out test samples | 7,178 |
+
+The held-out classification results were produced by
+Member 3 before application integration.
+
+Live webcam classification accuracy was not independently
+measured against annotated ground truth.
+
+The application may produce incorrect classifications
+under different lighting conditions, face orientations,
+occlusions and camera resolutions.
+
+The displayed softmax scores are uncalibrated model
+outputs.
+
+## Privacy and Responsible Use
+
+Webcam frames are processed locally.
+
+The application does not intentionally record images,
+save video or transmit camera frames to an external
+service.
+
+Users should obtain consent from participants before
+demonstrating the application.
+
+The system classifies visible facial expression patterns.
+Its predictions do not establish a person's internal
+emotional state or psychological condition.
+
+## Member 4 Technical Handover
+
+- [Member 4 technical documentation](docs/member4.md)
+- [CPU application requirements](requirements-member4.txt)
+- [Application source code](src/application/)
+- [Application benchmark results](results/application/)
+- [Application regression tests](tests/test_member4.py)
+
+---
+
+<!-- MEMBER4_APPLICATION_END -->
+
+
 **Module:** PUSL3123 - Artificial Intelligence and Machine Learning
 
 **Assessment:** W2
@@ -15,7 +311,7 @@ convolutional neural networks and the FER2013 dataset.
 
 The project includes dataset preparation, baseline CNN development,
 controlled ablation experiments, final model selection, held-out
-evaluation and planned real-time webcam integration.
+evaluation and completed real-time webcam integration.
 
 The system classifies seven facial expression categories.
 These classifications must not be interpreted as reliable
@@ -38,8 +334,8 @@ measurements of a person's internal emotional state.
 | Five-model comparison | Completed |
 | Final model selection | Completed |
 | Held-out test evaluation | Completed |
-| Automated regression testing | 25 passed, 1 deferred |
-| Real-time webcam integration | Pending |
+| Automated regression testing | 25 earlier tests passed, 1 deferred, plus 20 Member 4 tests passed separately |
+| Real-time webcam integration | Completed |
 | Final coursework report and video | Pending |
 
 ## 3. Group Responsibilities
@@ -49,13 +345,14 @@ measurements of a person's internal emotional state.
 | Member 1 | Dataset analysis, preprocessing, DataLoaders and baseline architecture | Completed |
 | Member 2 | Training engine, baseline training, dropout and batch normalisation | Completed |
 | Member 3 | Augmentation, class weighting, model comparison, selection and test evaluation | Completed |
-| Member 4 | Real-time face detection and webcam classification | Pending |
+| Member 4 | Real-time face detection, webcam classification, graphical interface and benchmarking | Completed |
 
 ### Individual Documentation
 
 - [Member 1 documentation](docs/member1.md)
 - [Member 2 documentation](docs/member2.md)
 - [Member 3 documentation](docs/member3.md)
+- [Member 4 documentation](docs/member4.md)
 
 All members contribute to the final coursework report and presentation.
 
@@ -119,8 +416,9 @@ All members contribute to the final coursework report and presentation.
         README.md
         .gitignore
 
-Dataset and checkpoint directories are local resources and
-are excluded from Git.
+The original dataset and experimental checkpoints are excluded
+from Git by default. The selected baseline checkpoint is the
+deployment exception and is required by the webcam application.
 
 ## 5. Dataset Setup
 
@@ -306,8 +604,9 @@ Expected SHA-256:
 
     10e8fa2b089adb412cea1a2709a708a73be89608eef19cc081ccf695bb98832e
 
-The original checkpoint must be transferred separately
-to authorised group members.
+The application expects the selected checkpoint at the path above.
+Verify its SHA-256 fingerprint before execution. If the checkpoint
+is missing from a working copy, restore the original verified model.
 
 Do not retrain or substitute another checkpoint for
 the frozen selected model.
@@ -410,9 +709,32 @@ Run the complete group suite after restoring all checkpoints:
 The full suite requires the dataset, generated manifests,
 experimental results and original model checkpoints.
 
+### Member 4 Application Regression Tests
+
+The application regression suite was executed separately
+on the CPU deployment environment.
+
+| Measurement | Result |
+|---|---:|
+| Tests executed | 20 |
+| Passed | 20 |
+| Failures | 0 |
+| Errors | 0 |
+| Recorded execution time | 1.000 seconds |
+
+Run the application regression tests:
+
+    python -m unittest discover -s tests -p "test_member4.py" -v
+
+The application suite requires the selected baseline checkpoint
+and the recorded application benchmark files.
+
+The earlier regression results above are preserved as a
+separate development record.
+
 ## 15. Real-Time Webcam Integration
 
-Member 4 will implement:
+Member 4 implemented the following application components:
 
 - Webcam video capture.
 - Face detection.
@@ -422,11 +744,15 @@ Member 4 will implement:
 - Display of model scores.
 - Functional webcam testing.
 
-The original baseline checkpoint, class mapping and
-preprocessing configuration must be preserved.
+The application preserves the original baseline checkpoint,
+class mapping and preprocessing configuration.
 
-Webcam implementation and real-world verification
-have not yet been completed.
+Webcam integration and functional testing were completed.
+The dedicated CPU benchmark processed 793 frames and generated
+780 facial expression predictions over approximately 60 seconds.
+The observed average application throughput was 13.21 FPS.
+
+The webcam session did not establish classification accuracy.
 
 Real-person demonstrations must be conducted with consent.
 
@@ -440,7 +766,9 @@ Real-person demonstrations must be conducted with consent.
 - Different GPU models were used across experiments.
 - The final model achieved 51.07% held-out accuracy.
 - Softmax scores have not been validated as calibrated confidence.
-- Real-world webcam performance remains unverified.
+- Webcam throughput was measured on one CPU-based laptop.
+- Webcam classification accuracy remains independently unverified.
+- Performance may vary across hardware and lighting conditions.
 
 Facial expression predictions must not be interpreted as
 definitive assessments of a person's emotional state.
