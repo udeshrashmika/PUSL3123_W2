@@ -57,6 +57,46 @@ flowchart TD
 
 ## Quick Start - CPU Application
 
+### Pre-trained Model Availability
+
+The final selected Baseline CNN model is included directly
+in this GitHub repository.
+
+| Model information | Details |
+|---|---|
+| Architecture | Baseline CNN |
+| Selected epoch | 11 |
+| Model size | 13.74 MiB |
+| Total parameters | 1,199,495 |
+| Input resolution | 48 x 48 grayscale |
+| Output classes | 7 |
+| Application execution | CPU |
+
+**Model location**
+
+[checkpoints/baseline/best_model.pth](checkpoints/baseline/best_model.pth)
+
+The trained model is included when cloning this repository
+or downloading the complete project ZIP from GitHub.
+
+To run the real-time application:
+
+- No separate trained model download is required.
+- No separate model ZIP extraction is required.
+- No original FER2013 dataset download is required.
+- No model retraining is required.
+- No dedicated NVIDIA GPU is required.
+
+The application verifies the checkpoint using SHA-256
+before loading the trained weights.
+
+Follow the installation instructions below to install
+the required dependencies and launch the application.
+
+The original FER2013 dataset and additional experimental
+checkpoints are only required for the relevant research,
+training and group regression workflows.
+
 The following instructions describe the tested
 Windows 11 and Python 3.14 x64 environment.
 
